@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGHSS - VidaPlus | Sistema de Gestão Hospitalar</title>
+    <style>
+
+        :root {
+            --primary: #1a5c85;
+            --secondary: #27ae60;
+            --danger: #e74c3c;
+            --light: #f4f7f6;
+            --dark: #2c3e50;
+            --white: #ffffff;
+            --accent: #9b59b6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body { display: flex; height: 100vh; background-color: var(--light); color: var(--dark); overflow: hidden; }
+
+        nav {
+            width: 280px;
+            background-color: var(--primary);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        nav h1 { font-size: 1.4rem; margin-bottom: 30px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
+
+        nav ul { list-style: none; flex-grow: 1; }
+
+        nav ul li {
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav ul li:hover { background: rgba(255,255,255,0.1); }
+        nav ul li.active { background: var(--secondary); font-weight: bold; }
+
+        main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+
+        header {
+           background: var(--white);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .content { padding: 30px 40px; }
+
+        .grid-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .card h3 { font-size: 0.85rem; color: #7f8c8d; text-transform: uppercase; letter-spacing: 1px; }
+        .card p { font-size: 1.8rem; font-weight: bold; margin-top: 10px; color: var(--dark); }
+
+        .data-table {
+            width: 100%;
+            background: var(--white);
+            border-radius: 12px;
+            border-collapse: collapse;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-top: 15px;
+        }
+
+        .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        .data-table th { background: #f8f9fa; color: var(--primary); font-weight: 600; }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .bg-success { background: #d4edda; color: #155724; }
+        .bg-warning { background: #fff3cd; color: #856404; }
+        .bg-danger { background: #f8d7da; color: #721c24; }
+
+        .footer-compliance {
+            margin-top: auto;
+            font-size: 0.75rem;
+            color: #bdc3c7;
+            text-align: center;
+            padding: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        button.btn-primary {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button.btn-primary:hover { opacity: 0.9; }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h1>VidaPlus SGHSS</h1>
+        <ul id="menu">
+            <li class="active" onclick="changeRoute('dashboard')">🏠 Dashboard</li>
+            <li onclick="changeRoute('pacientes')">👥 Pacientes</li>
+            <li onclick="changeRoute('profissionais')">🩺 Profissionais & Agendas</li>
+            <li onclick="changeRoute('telemedicina')">📹 Telemedicina</li>
+            <li onclick="changeRoute('seguranca')">🔐 Auditoria/LGPD</li>
+        </ul>
+        <div class="footer-compliance">
+            Status do Sistema: Online <br>
+            Disponibilidade: 99.9% <br>
+            <strong>Compliance LGPD Ativo</strong>
+        </div>
+    </nav>
+
+    <main>
+        <header>
+            <h2 id="page-title">Painel de Controle</h2>
+            <div id="user-info">
+                <span>Dr. Admin</span> | <strong>Unidade Central (SP)</strong>
+            </div>
+        </header>
+
+        <div id="app" class="content">
+            </div>
+    </main>
+
+    <script>
+        const app = document.getElementById('app');
+        const pageTitle = document.getElementById('page-title');
+
+        const routes = {
+            dashboard: () => {
+                pageTitle.innerText = "Dashboard Geral";
+                app.innerHTML = `
+                    <div class="grid-stats">
+                        <div class="card"><h3>Leitos Ocupados</h3><p>42/50</p></div>
+                        <div class="card" style="border-left-color: var(--secondary)"><h3>Consultas Hoje</h3><p>128</p></div>
+                        <div class="card" style="border-left-color: var(--danger)"><h3>Alertas de Estoque</h3><p>03</p></div>
+                    </div>
+                    <h3>Atendimentos Recentes</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Paciente</th>
+                                <th>Médico Responsável</th>
+                                <th>Tipo</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Maria Oliveira</td><td>Dr. Arnaldo</td><td>Presencial</td><td><span class="status-badge bg-success">Concluído</span></td></tr>
+                            <tr><td>João Souza</td><td>Dra. Beatriz</td><td>Telemedicina</td><td><span class="status-badge bg-warning">Em espera</span></td></tr>
+                            <tr><td>Carlos Silva</td><td>Dr. Ricardo</td><td>Emergência</td><td><span class="status-badge bg-success">Em Triagem</span></td></tr>
+                        </tbody>
+                    </table>
+                `;
+            },
+            pacientes: () => {
+                pageTitle.innerText = "Gestão de Pacientes";
+                app.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Base de Dados de Pacientes</h3>
+                        <button class="btn-primary">+ Cadastrar Novo Paciente</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>ID Prontuário</th><th>Nome Completo</th><th>Última Consulta</th><th>Status Clínico</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>#1092</td><td>Carlos Alberto Santos</td><td>10/04/2026</td><td><span class="status-badge bg-success">Estável</span></td></tr>
+                            <tr><td>#1093</td><td>Ana Maria de Jesus</td><td>21/04/2026</td><td><span class="status-badge bg-warning">Em Observação</span></td></tr>
+                            <tr><td>#1094</td><td>Roberto Gomes</td><td>22/04/2026</td><td><span class="status-badge bg-danger">Crítico</span></td></tr>
+                        </tbody>
+                    </table>
+                `;
+            },
+            profissionais: () => {
+                pageTitle.innerText = "Gestão de Profissionais e Agendas";
+                app.innerHTML = `
+                    <div class="grid-stats">
+                        <div class="card" style="border-left-color: var(--primary)"><h3>Médicos</h3><p>12</p></div>
+                        <div class="card" style="border-left-color: var(--accent)"><h3>Equipe de Enfermagem</h3><p>28</p></div>
+                        <div class="card" style="border-left-color: var(--secondary)"><h3>Técnicos/Labs</h3><p>15</p></div>
+                    </div>
+
+                    <h3>Agendas e Plantões</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Profissional</th><th>Cargo</th><th>Especialidade</th><th>Agenda de Hoje</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Dr. Ricardo Arantes</td><td>Médico</td><td>Cardiologia</td><td><span class="status-badge bg-warning">8 de 12 Horários</span></td></tr>
+                            <tr><td>Enf. Juliana Costa</td><td>Enfermeira</td><td>Triagem</td><td><span class="status-badge bg-success">Plantão Ativo</span></td></tr>
+                            <tr><td>Téc. Marcos Lima</td><td>Técnico</td><td>Radiologia</td><td><span class="status-badge bg-success">Disponível</span></td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: 30px;">Últimas Prescrições Emitidas</h3>
+                    <div class="card" style="border-left-color: var(--secondary); margin-top: 15px;">
+                        <p style="font-size: 0.95rem;">
+                            <strong>Prescrição #882</strong> | Paciente: Maria Oliveira<br>
+                            Emitida por: Dra. Beatriz Silva (CRM 12345)<br>
+                            <em>Itens: Amoxicilina 500mg, Dipirona 1g.</em>
+                        </p>
+                        <button style="margin-top: 10px; cursor: pointer; padding: 5px 12px; border-radius: 4px; border: 1px solid #ccc;">Ver Assinatura Digital</button>
+                    </div>
+                `;
+            },
+            telemedicina: () => {
+                pageTitle.innerText = "Centro de Telemedicina";
+                app.innerHTML = `
+                    <div style="background: #1a1a1a; width: 100%; height: 450px; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: white; flex-direction: column; border: 4px solid #333;">
+                        <div style="font-size: 4rem; margin-bottom: 20px;">👤</div>
+                        <h3>Aguardando conexão com o paciente...</h3>
+                        <p style="color: #888;">ID da Sala: VP-992-X1</p>
+                        <div style="margin-top: 30px; display: flex; gap: 15px;">
+                            <button onclick="alert('Iniciando Chamada...')" style="padding: 15px 30px; border-radius: 30px; background: var(--secondary); color: white; border: none; cursor: pointer; font-weight: bold;">
+                                INICIAR CHAMADA SEGURA
+                            </button>
+                            <button style="padding: 15px 30px; border-radius: 30px; background: #444; color: white; border: none; cursor: pointer;">
+                                AGENDAR RETORNO
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+            seguranca: () => {
+                pageTitle.innerText = "Segurança, Compliance e LGPD";
+                app.innerHTML = `
+                    <div class="card" style="border-left-color: var(--dark); margin-bottom: 20px;">
+                        <h4>Status de Criptografia: AES-256 Ativo</h4>
+                        <p style="font-size: 1rem; margin-top: 5px;">Todos os dados sensíveis estão protegidos conforme diretrizes da LGPD.</p>
+                    </div>
+                    
+                    <h3>Registros de Auditoria (Logs em Tempo Real)</h3>
+                    <div style="background: #2c3e50; color: #ecf0f1; padding: 20px; border-radius: 10px; font-family: 'Courier New', Courier, monospace; font-size: 0.85rem; line-height: 1.6;">
+                        > [2026-04-22 14:30] USER_ADMIN: Acesso autorizado ao Prontuário #1092<br>
+                        > [2026-04-22 14:35] DRA_BEATRIZ: Prescrição Digital #882 gerada com sucesso<br>
+                        > [2026-04-22 15:10] SYS_BACKUP: Backup redundante concluído (Unidade Central)<br>
+                        > [2026-04-22 16:05] LOGIN: Dr. Ricardo Arantes logado via Terminal 04
+                    </div>
+                `;
+            }
+        };
+
+        function changeRoute(route) {
+            const items = document.querySelectorAll('#menu li');
+            items.forEach(li => li.classList.remove('active'));
+            
+            if(event) event.currentTarget.classList.add('active');
+
+            routes[route]();
+        }
+        window.onload = () => {
+            routes.dashboard();
+        };
+    </script>
+</body>
+</html>
